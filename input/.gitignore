@@ -1,0 +1,4 @@
+# You're not actually supposed to publish the input files, so let's not do
+# that this time around.
+*
+!.gitignore
