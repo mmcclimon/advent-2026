@@ -38,38 +38,38 @@ func part2(dirs string) int {
 	total := 0
 
 	for len(counts) > 0 {
-		opts := bestOptions(byte(pos), counts)
-		next := rune(opts[0])
-
+		next := bestOption(pos, counts)
 		total += distFor(pos, next)
+
+		pos = next
 		counts[next]--
 		if counts[next] == 0 {
 			delete(counts, next)
 		}
-
-		pos = next
 	}
 
 	return total
 }
 
-func bestOptions(c byte, counts map[rune]int) string {
-	// rotate so the current position is at the end, then reverse it.
-	rota := []byte("roygbv")
-	for rota[5] != c {
-		rota = append(rota[1:], rota[0])
+func bestOption(c rune, counts map[rune]int) rune {
+	rota := []rune("vbgyor") // NB reversed
+
+	// ensure the current position is first
+	idx := slices.Index(rota, c)
+	rota = append(rota[idx:], rota[0:idx]...)
+
+	for _, c := range rota {
+		if counts[c] > 0 {
+			return c
+		}
 	}
 
-	slices.Reverse(rota)
-
-	// ...and delete any irrelevant letters
-	rota = slices.DeleteFunc(rota, func(c byte) bool {
-		return counts[rune(c)] == 0
-	})
-
-	return string(rota)
+	panic("unreachable")
 }
 
+// Look, I know I could just use strings.IndexRune and it doesn't matter at all,
+// but it makes me feel icky to do all those string looksups when we already know
+// the answer.
 var gamut = map[rune]int{
 	'r': 0,
 	'o': 1,
