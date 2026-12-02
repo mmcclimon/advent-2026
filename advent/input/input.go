@@ -35,6 +35,8 @@ func (i *Input) Lines() iter.Seq[string] {
 				return
 			}
 		}
+
+		assert.Nil(scanner.Err())
 	}
 }
 
@@ -44,9 +46,13 @@ func (i *Input) EnumerateLines() iter.Seq2[int, string] {
 	return func(yield func(int, string) bool) {
 		i := 0
 		for scanner.Scan() {
-			yield(i, scanner.Text())
+			if !yield(i, scanner.Text()) {
+				break
+			}
 			i++
 		}
+
+		assert.Nil(scanner.Err())
 	}
 }
 
@@ -71,7 +77,9 @@ func (i *Input) Hunks() iter.Seq[[]string] {
 	return func(yield func([]string) bool) {
 		for line := range i.Lines() {
 			if line == "" {
-				yield(buf)
+				if !yield(buf) {
+					return
+				}
 				buf = nil
 				continue
 			}
@@ -80,7 +88,9 @@ func (i *Input) Hunks() iter.Seq[[]string] {
 		}
 
 		if len(buf) > 0 {
-			yield(buf)
+			if !yield(buf) {
+				return
+			}
 		}
 	}
 }
