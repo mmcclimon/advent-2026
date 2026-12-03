@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 
-	"github.com/mmcclimon/advent-2026/advent/assert"
 	"github.com/mmcclimon/advent-2026/advent/input"
 )
 
@@ -13,59 +12,53 @@ type rowcol struct {
 
 func main() {
 	grid := make(map[rowcol]bool)
-	var maxR, maxC int
 
 	for r, line := range input.New().EnumerateLines() {
 		for c, char := range line {
-			grid[rowcol{r, c}] = char == '#'
-			maxC = c
+			if char == '#' {
+				grid[rowcol{r, c}] = true
+			}
 		}
-		maxR = r
 	}
 
-	assert.True(maxR == maxC, "non-square grid?")
+	// This was useful to double-check, but now I know they are, so.
+	// assert.True(maxR == maxC, "non-square grid?")
 
-	fmt.Println("part 1:", part1(grid, maxR))
-	fmt.Println("part 2:", part2(grid, maxR))
+	run(grid)
 }
 
-func part1(grid map[rowcol]bool, maxSize int) int {
-	total := 0
+func run(grid map[rowcol]bool) {
+	var total1, total2 int
 
-	for r := range maxSize {
-		for c := range maxSize {
-			ul := rowcol{r, c}
-			if !grid[ul] {
+	// brute force; stupid but works
+	for c1 := range grid {
+		for c2 := range grid {
+			if c1 == c2 {
 				continue
 			}
 
-		SIZE:
-			for size := 1; c+size <= maxSize; size++ {
-				corners := squareCoords(ul, size)
+			dr := c2.r - c1.r
+			dc := c2.c - c1.c
 
-				for _, corner := range corners {
-					if !grid[corner] {
-						continue SIZE
-					}
+			// If c1 and c2 are the "top" two corners, then these are the coordinates
+			// for the "bottom" ones.
+			c3 := rowcol{c2.r + dc, c2.c - dr}
+			c4 := rowcol{c1.r + dc, c1.c - dr}
+
+			if grid[c3] && grid[c4] {
+				total2++
+
+				if dr == 0 && c1.c < c2.c {
+					// avoid over-counting for part 1
+					total1++
 				}
-
-				// fmt.Printf("found at %v, size %d, check %v\n", ul, size, corners)
-				total++
 			}
 		}
 	}
 
-	return total
-}
+	fmt.Println("part 1:", total1)
 
-func part2(grid map[rowcol]bool, maxSize int) int {
-	return 0
-}
-
-func squareCoords(rc rowcol, size int) []rowcol {
-	return []rowcol{
-		{rc.r, rc.c + size},        // top right
-		{rc.r + size, rc.c},        // bot left
-		{rc.r + size, rc.c + size}, // bot right
-	}
+	// We quadruple-count all of part 2, but whatever, we can just adjust that because I don't feel
+	// like generalizing the dupe check.
+	fmt.Println("part 2:", total2/4)
 }
