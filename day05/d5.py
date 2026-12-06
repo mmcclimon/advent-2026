@@ -1,61 +1,64 @@
 #!/usr/bin/env python
+import fileinput
+from functools import reduce
 import itertools
-
-button_str = '[9] [*9] [/2] [1->9] [oct] [bksp]'
-button_str = '[1->9] [5] [/3] [0->1] [oct] [9] [*7] [bksp] [*9]'
 
 
 def main():
-    buttons = button_str.split(' ')
-    num_presses = 3
+    button_str = "".join(fileinput.input()).strip()
+    buttons = button_str.split(" ")
 
-    combinations = []
+    print(f"part 1: {part1(buttons)}")
+    print(f"part 2: {part2(buttons)}")
 
-    for size in range(num_presses+1):
-        for c in itertools.combinations_with_replacement(buttons, size):
-            combinations.append(list(c))
 
-    possibles = set()
-
-    for c in combinations:
-        for p in itertools.permutations(c):
-            possibles.add(calc(p))
-
-    # calc(['[9]', '[*9]', '[oct]'])
-
-    print(sum(possibles))
-
-def bksp(n: int):
-    x = str(n)[:-1]
-    return int(x) if x else 0
-
+# stupid, but there's not many of them.
 lookup = {
-        '[5]': lambda n: int(f"{n}5"),
-        '[9]': lambda n: int(f"{n}9"),
-        '[*7]': lambda n: n * 7,
-        '[*9]': lambda n: n * 9,
-        '[/2]': lambda n: n // 2,
-        '[/3]': lambda n: n // 3,
-        '[1->9]': lambda n: int(str(n).replace('1', '9')),
-        '[0->1]': lambda n: int(str(n).replace('0', '1')),
-        '[oct]': lambda n: int(f"{n:o}"),
-        '[bksp]': bksp,
+    "[5]": lambda n: int(f"{n}5"),
+    "[9]": lambda n: int(f"{n}9"),
+    "[*7]": lambda n: n * 7,
+    "[*9]": lambda n: n * 9,
+    "[/2]": lambda n: n // 2,
+    "[/3]": lambda n: n // 3,
+    "[1->9]": lambda n: int(str(n).replace("1", "9")),
+    "[0->1]": lambda n: int(str(n).replace("0", "1")),
+    "[oct]": lambda n: int(f"{n:o}"),
+    "[bksp]": lambda n: int(str(n)[:-1]) if n >= 10 else 0,
 }
 
 
-def calc(buttons: list[str]):
-    total = 0
+def part1(buttons: list[str]):
+    # it's very silly to do all these comprehensions, but whatever.
+    combos = [
+        c
+        for size in range(4)
+        for c in itertools.combinations_with_replacement(buttons, size)
+    ]
 
-    # stupid
-    for b in buttons:
-        total = lookup[b](total)
+    possibles = {
+        reduce(lambda total, b: lookup[b](total), perm, 0)
+        for c in combos
+        for perm in itertools.permutations(c)
+    }
 
-    # if total:
-    #     print(total, buttons)
+    return sum(possibles)
 
 
+def part2(buttons: list[str]):
+    seen = set()
+    todo = [0]
 
-    return total
+    while todo:
+        n = todo.pop()
+        seen.add(n)
+
+        for b in buttons:
+            nextVal = lookup[b](n)
+            if nextVal not in seen and nextVal < 10000:
+                seen.add(nextVal)
+                todo.append(nextVal)
+
+    return sum(seen)
 
 
 if __name__ == "__main__":
