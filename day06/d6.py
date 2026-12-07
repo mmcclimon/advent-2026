@@ -14,12 +14,15 @@ def main():
         for n in others:
             g[n].add(node)
 
-    # dot(g)
     print("part 1:", part1(g))
 
+    # part 2 I solved manually!
+    # dot(g) will print out an (ugly) graphviz graph;
+    # I rendered it with `dot -Tpng -Kneato input.dot > out.png1
+    # Then it was just a matter of finding 1, 2, 3, putting them in the right
+    # places, and counting.
 
 def part1(g: dict[set[int]]) -> int:
-    # find corners
     corners = set()
 
     for v, edges in g.items():
@@ -68,10 +71,14 @@ def bfs(g: dict[set[int]], start: str, corners: set[str]):
 # for printing.
 def dot(g):
     print('graph {')
+    print('  1 [style="filled", fillcolor="gray"]')
+    print('  2 [style="filled", fillcolor="gray"]')
+    print('  3 [style="filled", fillcolor="gray"]')
+    print('  2026 [style ="filled", fillcolor = "orange"]')
+
     for k, conns in g.items():
         for edge in conns:
             print(f"  {k} -- {edge}")
-
 
     print('}')
 
