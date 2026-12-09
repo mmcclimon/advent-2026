@@ -2,25 +2,70 @@ package main
 
 import (
 	"fmt"
-	"slices"
+	"math"
+
+	"github.com/mmcclimon/advent-2026/advent/assert"
 )
 
 const (
 	// replace these with real values
-	seed  = "abcde"
-	start = 60
-	pwlen = 8
+	seed   = "abcde"
+	start  = 60
+	pwlen  = 8
+	bignum = 100_000_000_000_000
 )
 
 func main() {
-	s := []byte(seed)
-	for i := 0; len(s) < start+pwlen; i++ {
-		xlen := i + 1
-		extension := slices.Clone(s[i : i+xlen])
-		slices.Reverse(extension)
-		// fmt.Printf("step %d: i=%d, xlen=%d, ext=%s, s=%s\n", i+1, i, xlen, string(extension), string(s))
-		s = append(s, extension...)
+	assert.True(bignum+start+pwlen < math.MaxInt, "start within range")
+
+	fmt.Println("part 1:", find(start))
+	fmt.Println("part 2:", find(start+bignum))
+
+}
+
+func find(start int) string {
+	var pw []byte
+	for len(pw) < pwlen {
+		c := findChar(start + len(pw))
+		pw = append(pw, c)
 	}
 
-	fmt.Println("part 1:", string(s[start-1:start-1+pwlen]))
+	return string(pw)
+}
+
+/*
+thinky thoughts
+
+              x       .                               .           v
+    abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+
+63rd character was added in iteration
+	63 - 5 = 58 = 11th iteration, because
+    66 is the 11th triangle number
+		  58 (adjusted target) is 8 less than 66 (triangle)
+so this is the 11th character + (66 - 58) = 19th character of the string
+dceacbed
+
+then we can iterate from the 19th character
+*/
+
+func findChar(target int) byte {
+	// fmt.Println("FIND", target)
+	target -= len(seed)
+
+	// this might be worth memoizing, but wevs
+	n, triangle := 1, 0
+	for ; triangle < target; n++ {
+		triangle = (n * (n + 1)) / 2
+	}
+
+	delta := triangle - target
+	newTarget := n - 1 + delta
+
+	if newTarget <= len(seed) {
+		// fmt.Println("success!", string(seed[newTarget-1]))
+		return seed[newTarget-1]
+	}
+
+	return findChar(newTarget)
 }
