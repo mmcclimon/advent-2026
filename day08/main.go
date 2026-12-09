@@ -20,7 +20,6 @@ func main() {
 
 	fmt.Println("part 1:", find(start))
 	fmt.Println("part 2:", find(start+bignum))
-
 }
 
 func find(start int) string {
@@ -53,7 +52,7 @@ func findChar(target int) byte {
 	// fmt.Println("FIND", target)
 	target -= len(seed)
 
-	// this might be worth memoizing, but wevs
+	// it might seem like this is worth memoizing, but it's super not.
 	n, triangle := 1, 0
 	for ; triangle < target; n++ {
 		triangle = (n * (n + 1)) / 2
